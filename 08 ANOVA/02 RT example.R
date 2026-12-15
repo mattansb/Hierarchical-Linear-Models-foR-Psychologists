@@ -7,7 +7,7 @@ library(performance)
 # library(statmod)
 library(see)
 library(emmeans)
-emm_options(lmer.df = "S")
+emm_options(lmer.df = "S", lmerTest.limit = 4e3)
 
 
 # The data --------------------------------------------------------------------
@@ -18,10 +18,10 @@ emm_options(lmer.df = "S")
 data(stroop, package = "afex")
 
 stroop_1 <- stroop |>
-  filter(
-    pno %in% paste0("s1_", 1:10), # use only 10 subjects for ease of example
-    acc == 1 # only correct responses
-  )
+  # use only 10 subjects for ease of example
+  filter(pno %in% paste0("s1_", 1:10)) |>
+  # only correct responses
+  filter(acc == 1)
 
 head(stroop_1)
 
@@ -83,11 +83,19 @@ mod_lnorm <- lmer(
   (plot(check_predictions(mod_gauss)) + ggtitle("Gaussian (Normal)")) +
   (plot(check_predictions(mod_lnorm)) + ggtitle("log-Normal")) +
   plot_layout(guides = "collect") &
-  coord_cartesian(xlim = c(0, 2))
-# We can see that the inverse-Gaussian model fits better than the Gaussian
-# model. Not perfect, but better, and the log-normal model fits best. However,
-# the log-normal uses a transformed response, making interpretation of effect
-# and especially interaction difficult.
+  geom_vline(xintercept = 0, linetype = "dashed") &
+  coord_cartesian(xlim = c(0, 1.5))
+
+# We can see that the log-normal model fits better than the Gaussian model - not
+# perfect, but better. However, the inverse-Gaussian model fits best!
+# We can also compare the models using AIC and BIC (note that for the log-normal
+# model these correct for the transformation):
+compare_performance(
+  mod_inv.gaus,
+  mod_gauss,
+  mod_lnorm,
+  metrics = c("AIC", "BIC")
+)
 
 # For even more options (ex-Gaussian, DDM...),
 # see https://lindeloev.github.io/shiny-rt/

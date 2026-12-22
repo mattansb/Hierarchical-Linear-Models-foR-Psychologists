@@ -149,19 +149,45 @@ avg_slopes(mod_age, variables = "Age", re.form = NULL)
 # increasing on average for each year of age by 45 percentage points, 95% CI
 # [19, 72], z = 3.36, p < .001.
 
-# Or we can get the average odds ratio:
+# Compare odds ratios for a one-year difference in age.
+# At a fixed child intercept, one additional year multiplies the odds by
+# exp(the Age coefficient). This multiplier is the same at every intercept
+# in this model. The link-scale contrast returns this multiplier.
 avg_comparisons(
   mod_age,
   variables = "Age",
-  comparison = "lnor",
-  transform = "exp"
+  type = "link",
+  transform = "exp",
+  re.form = NA
 )
-# Age had a positive effect on attending, with the odds of attending
-# increasing on average for each year of age by a factor of 11.2, 95% CI
-# [1.89, 66.4], z = 2.66, p = .008.
+exp(fixef(mod_age)[["Age"]]) # about 65.4
 
-# Why doesn't this match the model_parameters() output?
-# Because ORs are cursed with non-collapsibility:
+# We can also compare the odds formed from mean predicted probabilities.
+# Include the fitted child intercepts in both sets of predictions.
+avg_comparisons(
+  mod_age,
+  variables = "Age",
+  type = "response",
+  comparison = "lnor",
+  transform = "exp",
+  re.form = NULL
+)
+# This gives an odds ratio of about 11.2. To check it, predict at the observed
+# ages and again after adding one year. Average each set of probabilities
+# before converting to odds.
+older_data <- transform(SFON_data, Age = Age + 1)
+p_observed <- mean(predict(
+  mod_age, newdata = SFON_data, type = "response", re.form = NULL
+))
+p_older <- mean(predict(
+  mod_age, newdata = older_data, type = "response", re.form = NULL
+))
+(p_older / (1 - p_older)) / (p_observed / (1 - p_observed))
+
+# The confidence interval and p-value use fixed-effect uncertainty only.
+# The transformed table omits the z statistic.
+# Averaging probabilities before computing the odds ratio changes the estimand.
+# See this discussion of non-collapsibility.
 # https://doi.org/10.1093/aje/kwaa267
 
 # More families (distributions + link functions) -----------------------------

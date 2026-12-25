@@ -238,25 +238,27 @@ model_parameters(mod_full, effects = "all")
 
 # To understand this correlation, let's look at a plot:
 random_effects_draws <- coef(mod_full, summary = FALSE)[["PersonID"]] |>
-  aperm(c(2, 3, 1)) |>
-  as.data.frame.table() |>
+  as.data.frame.table(responseName = "Estimate") |>
   rename(
-    PersonID = Var1,
-    Parameter = Var2,
-    Draw = Var3,
-    Estimate = Freq
+    Draw = Var1,
+    PersonID = Var2,
+    Parameter = Var3
   ) |>
   pivot_wider(names_from = Parameter, values_from = Estimate) |>
   # We don't need all the draws for visualization
-  slice_sample(n = 500, by = PersonID)
+  filter(as.numeric(Draw) %% 40 == 0)
 head(random_effects_draws)
 
-ggplot(random_effects_draws, aes(Intercept, session)) +
-  stat_density_2d(aes(color = PersonID), show.legend = FALSE) +
+ggplot(random_effects_draws, aes(Intercept, session, color = PersonID)) +
+  stat_ellipse() +
+  stat_manual(
+    fun = \(d) data.frame(x = mean(d$x), y = mean(d$y)),
+  ) +
   geom_hline(yintercept = 0, linetype = "dashed") +
   theme_bw() +
   scale_x_continuous(expression(Intercept[j]), labels = scales::label_comma()) +
-  labs(y = expression(Session[j]))
+  labs(y = expression(Session[j])) +
+  guides(color = "none")
 # What is the intercept here?
 
 # What can we learn from these?

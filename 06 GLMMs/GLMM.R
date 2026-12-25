@@ -156,12 +156,14 @@ avg_comparisons(
   comparison = "lnor",
   transform = "exp"
 )
-# Age had a positive effect on attending, with the odds of attending
-# increasing on average for each year of age by a factor of 11.2, 95% CI
-# [1.89, 66.4], z = 2.66, p = .008.
+# The transformed table omits the z statistic because the transformed average
+# used the delta method... We can report:
+#   Age had a positive effect on attending, with the odds of attending
+#   increasing on average for each year of age by a factor of 11.2,
+#   95% CI [1.89, 66.4], p = .008.
 
 # Why doesn't this match the model_parameters() output?
-# Because ORs are cursed with non-collapsibility:
+# Because ORs are cursed with non-collapsibility - read more about that here:
 # https://doi.org/10.1093/aje/kwaa267
 
 # More families (distributions + link functions) -----------------------------

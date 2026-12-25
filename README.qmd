@@ -45,10 +45,12 @@ based on Lesa Hoffman's [_Longitudinal Analysis: Modeling Within-Person Fluctuat
 These topics were taught in the graduate-level course ***Hierarchical Linear Models for Psychologists*** (Psych Dep., Ben-Gurion University of the Negev; Psych Dep., Tel-Aviv University).
 This course assumes basic competence in R (importing, regression modeling, plotting, etc.), along the lines of [*Practical Applications in R for Psychologists*](https://github.com/mattansb/Practical-Applications-in-R-for-Psychologists).
 
-**Notes:**
+::: {.callout-important}
 
 - This repo contains only materials relating to *Practical Applications in R*, and does not contain any theoretical or introductory materials.
 - Please note that some code does not work *on purpose*, to force students to learn to debug.
+
+:::
 
 ## Setup
 
@@ -148,7 +150,12 @@ r_pkg_info <- tibble(
 
 cat("# in alphabetical order:\n\n")
 
-cat("pak::repo_add(rhub = 'https://mattansb.r-universe.dev')")
+cat(
+  'pak::repo_add(
+  "https://mattansb.r-universe.dev",
+  "https://seantalts.r-universe.dev"
+)'
+)
 
 cat("pak::pak(\n  c(")
 

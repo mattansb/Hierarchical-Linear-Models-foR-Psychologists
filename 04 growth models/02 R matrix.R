@@ -1,10 +1,3 @@
-# This script requires the development versions of lme4 and parameters, which
-# are not yet on CRAN. You can install them with pak:
-pak::pak(c(
-  "lme4/lme4", # requires lme4 2.0.2 or later
-  "easystats/parameters" # requires parameters 0.28.3.17 or later
-))
-
 library(ggplot2)
 
 library(lme4)
@@ -103,7 +96,9 @@ glmmTMB::glmmTMB(
 # https://paulbuerkner.com/brms/reference/autocor-terms.html
 brms::brm(
   rt ~ session + (session | PersonID) + ar(session, gr = PersonID),
-  data = dataset
+  data = dataset,
+  backend = "stanli",
+  cores = 4
 )
 # Using default priors - probably a bad idea... Bayesian modelling requires
 # careful thought and planning. But the ideas in the context of multilevel

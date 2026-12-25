@@ -169,8 +169,10 @@ parameters::compare_parameters(
 # You can use {brms}, which is a bit more involved (but IMO totally worth it):
 brms::brm(
   math ~ grade + (grade | childid:schoolid) + (grade | schoolid),
-  data = mlmRev::egsingle
+  data = mlmRev::egsingle,
   # prior = ... # YOU WOULD NEED TO SPECIFY PRIORS FOR THIS MODEL!
+  backend = "stanli",
+  cores = 4
 )
 
 

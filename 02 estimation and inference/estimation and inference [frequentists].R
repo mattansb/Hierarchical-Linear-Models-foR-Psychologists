@@ -64,7 +64,10 @@ rt ~ 1 + session + (1 + session | PersonID)
 # Intercept models -----------------------------------------------------------
 
 # The most simple model- BP empty model:
-mod_empty <- lm(rt ~ 1, data = dataset)
+mod_empty <- lm(
+  rt ~ 1,
+  data = dataset
+)
 summary(mod_empty)
 
 
@@ -145,7 +148,10 @@ r2(mod_rndm.intr)
 #   person j's intercept + general session effect * session value at obs. i +
 #   error for person j in obs. i
 
-mod_fixd.sssn <- lmer(rt ~ session + (1 | PersonID), data = dataset)
+mod_fixd.sssn <- lmer(
+  rt ~ session + (1 | PersonID),
+  data = dataset
+)
 # (rt ~ session is the same as rt ~ 1 + session)
 model_parameters(mod_fixd.sssn)
 
@@ -172,13 +178,15 @@ model_parameters(mod_fixd.sssn)
 # Do you see the person-by-session interaction?
 
 mod_rndm.sssn <- lmer(
-  rt ~ session + (1 | PersonID) + (0 + session | PersonID),
+  rt ~ session + diag(session | PersonID),
   data = dataset
 )
 
-# Or use || do "remove" random covariance
-mod_rndm.sssn <- lmer(rt ~ session + (session || PersonID), data = dataset)
-
+# In thise case, this can also be written as:
+# ~ (1 | PersonID) + (0 + session | PersonID)
+#   or
+# ~ (1 + session || PersonID)
+# But these can missbehave with random slopes for categorical predictors.
 
 ## Fit model (C) ============
 # FIXED EFFECTS: intercept, session
@@ -188,7 +196,10 @@ mod_rndm.sssn <- lmer(rt ~ session + (session || PersonID), data = dataset)
 # equations will be identical to those of model (B). But we can write out the
 # full notation - which I will do on the board...
 
-mod_full <- lmer(rt ~ session + (session | PersonID), data = dataset)
+mod_full <- lmer(
+  rt ~ session + (session | PersonID),
+  data = dataset
+)
 
 
 # let's see the full model's parameters:

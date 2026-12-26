@@ -6,7 +6,7 @@
 [![](https://img.shields.io/badge/CC-BY--NC%204.0-lightgray)](http://creativecommons.org/licenses/by-nc/4.0/)
 [![](https://img.shields.io/badge/Language-R-blue.png)](http://cran.r-project.org/)
 
-<sub>*Last updated 2026-12-25.*</sub>
+<sub>*Last updated 2026-12-26.*</sub>
 
 This Github repo contains all lesson files for *Hierarchical Linear
 Models in R*. The goal is to impart students with the basic tools to
@@ -63,12 +63,12 @@ You will need:
 
 You can install all the R packages used by running:
 
-    # in alphabetical order:
-
     pak::repo_add(
       "https://mattansb.r-universe.dev",
       "https://seantalts.r-universe.dev"
     )
+
+    # in alphabetical order:
 
     pak::pak(
       c(

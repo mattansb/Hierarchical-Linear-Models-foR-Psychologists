@@ -148,14 +148,14 @@ r_pkg_info <- tibble(
   ) |>
   arrange(pkg)
 
-cat("# in alphabetical order:\n\n")
-
 cat(
   'pak::repo_add(
   "https://mattansb.r-universe.dev",
   "https://seantalts.r-universe.dev"
 )'
 )
+
+cat("# in alphabetical order:\n\n")
 
 cat("pak::pak(\n  c(")
 

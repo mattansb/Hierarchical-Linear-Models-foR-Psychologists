@@ -3,7 +3,11 @@ library(tidyverse)
 library(brms) # For model fitting (uses {Stan})
 # library(stanli)
 # stanli::stanli_install()
-options(brms.backend = "stanli")
+options(
+  brms.iter = 4000, # default is 2000
+  brms.backend = "stanli", # default is "rstan" (slow!)
+  mc.cores = 4 # default is 1
+)
 library(loo)
 
 library(performance)
@@ -14,9 +18,13 @@ library(parameters)
 # [frequentist].R", but we will fit the models using Bayesian methods. We will
 # also discuss how to interpret the results of these models.
 
-# !Note that we are using {brms} default priors here!
-# This is BAD PRACTICE and you are heightly encouraged to specify your own
-# priors based on your knowledge of the field and the data. See
+# Unfortunately, we don't have the time to get into all the details of Bayesian
+# modeling - so we will mark some problems with "!" comments. For example:
+#
+# !Note that we are using {brms}'s default priors here!
+# !This is BAD PRACTICE and you are heightly encouraged to specify your own
+# !priors based on your knowledge of the field and the data. See
+?get_prior
 ?set_prior
 
 
@@ -49,21 +57,22 @@ glimpse(dataset) # this is already in a stacked\long format - cool!
 # Intercept models -----------------------------------------------------------
 
 # The most simple model- BP empty model:
-mod_empty <- brm(rt ~ 1, data = dataset)
-summary(mod_empty) # Always check RHat (<1.01) and ESS (>1000) for convergence
+mod_empty <- brm(
+  rt ~ 1,
+  data = dataset
+)
+summary(mod_empty) # !Always check RHat (<1.01) and ESS (>1000) for convergence
 
 
 # The random intercepts model adds... random intercepts to the empty model:
 mod_rndm.intr <- brm(
   rt ~ 1 + (1 | PersonID),
-  data = dataset,
-  iter = 2000,
-  chains = 10
+  data = dataset
 )
 
 # Note that we don't have confidence intervals or p-values,
 # instead we have credible intervals and posterior probabilities.
-model_parameters(mod_rndm.intr, effects = "all")
+model_parameters(mod_rndm.intr, effects = "all") # ! ESS is too low!
 
 
 # This model's equations (using Hoffman's notation):
@@ -87,12 +96,12 @@ model_parameters(mod_rndm.intr, effects = "all")
 # Factors (BF) or LOO to compare the models.
 ?bayestestR::bayesfactor_models
 ?loo::loo_compare
-# We will prefer LOO for model
-# comparison since Bayes factors require specifying proper priors, which we have
-# not done here.
+# We will prefer LOO for model comparison (this is similiar to AIC comparisons)
+# since Bayes factors require specifying proper priors, which we have not done
+# here.
 
 loo_empty <- loo(mod_empty)
-loo_rndm.intr <- loo(mod_rndm.intr) # TODO - warns (use priors?)
+loo_rndm.intr <- loo(mod_rndm.intr) # ! pareto_k > 0.7 - LOO approximation may not be accurate.
 loo_compare(loo_empty, loo_rndm.intr)
 # Conclusion - the random intercept model results in better fit.
 
@@ -135,11 +144,10 @@ r2(mod_rndm.intr)
 
 mod_fixd.sssn <- brm(
   rt ~ session + (1 | PersonID),
-  data = dataset,
-  iter = 2000,
-  chains = 10
+  data = dataset
 )
 # (rt ~ session is the same as rt ~ 1 + session)
+
 model_parameters(mod_fixd.sssn, effects = "all")
 
 
@@ -165,13 +173,11 @@ model_parameters(mod_fixd.sssn, effects = "all")
 # Do you see the person-by-session interaction?
 
 mod_rndm.sssn <- brm(
-  rt ~ session + (1 | PersonID) + (0 + session | PersonID),
+  rt ~ session + (1 + session | gr(PersonID, cor = FALSE)),
   data = dataset
 )
-
-# Or use || do "remove" random covariance
-mod_rndm.sssn <- brm(rt ~ session + (session || PersonID), data = dataset)
-
+# See "estimation and inference [frequentist].R" for other common (but less
+# safe) ways to specify this model.
 
 ## Fit model (C) ============
 # FIXED EFFECTS: intercept, session
@@ -181,7 +187,10 @@ mod_rndm.sssn <- brm(rt ~ session + (session || PersonID), data = dataset)
 # equations will be identical to those of model (B). But we can write out the
 # full notation - which I will do on the board...
 
-mod_full <- brm(rt ~ session + (session | PersonID), data = dataset)
+mod_full <- brm(
+  rt ~ session + (session | PersonID),
+  data = dataset
+)
 
 
 # let's see the full model's parameters:
@@ -191,7 +200,6 @@ model_parameters(mod_full, effects = "all")
 ## Models comparison ----------------------------------------------------------
 
 # Now let's compare these models.
-# REMEMBER - the default behavior of lmer() is REML = TRUE
 
 # Compare the models:
 sjPlot::tab_model(
@@ -208,7 +216,7 @@ sjPlot::tab_model(
 #   Yes (mod_rndm.intr is nested within mod_fixd.sssn)
 # Although this has no bearing on the comparison, knowing this will help you
 # interpret the results.
-loo_fixd.sssn <- loo(mod_fixd.sssn) # TODO - warns (use priors?)
+loo_fixd.sssn <- loo(mod_fixd.sssn) # ! pareto_k > 0.7 - LOO approximation may not be accurate.
 
 loo_compare(loo_rndm.intr, loo_fixd.sssn)
 
@@ -217,7 +225,7 @@ loo_compare(loo_rndm.intr, loo_fixd.sssn)
 # - Are they nested?
 #   Yes (mod_fixd.sssn is nested within mod_rndm.sssn)
 
-loo_rndm.sssn <- loo(mod_rndm.sssn) # TODO - warns (use priors?)
+loo_rndm.sssn <- loo(mod_rndm.sssn) # ! pareto_k > 0.7 - LOO approximation may not be accurate.
 
 loo_compare(loo_fixd.sssn, loo_rndm.sssn)
 
@@ -228,12 +236,12 @@ loo_compare(loo_fixd.sssn, loo_rndm.sssn)
 # - Are they nested?
 #   Yes (mod_rndm.sssn is nested within mod_full)
 
-loo_full <- loo(mod_full) # TODO - warns (use priors?)
+loo_full <- loo(mod_full) # ! pareto_k > 0.7 - LOO approximation may not be accurate.
 
 loo_compare(loo_rndm.sssn, loo_full)
 # What does this mean?
 
-model_parameters(mod_full, effects = "all")
+model_parameters(mod_full, effects = "random_var")
 # Look at the correlation
 
 # To understand this correlation, let's look at a plot:
@@ -244,10 +252,7 @@ random_effects_draws <- coef(mod_full, summary = FALSE)[["PersonID"]] |>
     PersonID = Var2,
     Parameter = Var3
   ) |>
-  pivot_wider(names_from = Parameter, values_from = Estimate) |>
-  # We don't need all the draws for visualization
-  filter(as.numeric(Draw) %% 40 == 0)
-head(random_effects_draws)
+  pivot_wider(names_from = Parameter, values_from = Estimate)
 
 ggplot(random_effects_draws, aes(Intercept, session, color = PersonID)) +
   stat_ellipse() +
